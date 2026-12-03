@@ -160,16 +160,16 @@
 			"lastReviewed": "2026-09-21"
 		},
 		{
-			"path": "instructions/pull-request-comment-responses.instructions.md",
+			"path": "instructions/github-comment-disclosure.instructions.md",
 			"category": "personal-preference",
 			"integrationRole": "standalone",
-			"rationale": "Applies the plugin owner's preferred authorship disclosure to automated pull request comment responses.",
+			"rationale": "Applies the plugin owner's preferred authorship disclosure to agent-authored GitHub posts, excluding top-level issue creation and user-provided comment content (including agent edits approved by the user).",
 			"reviewOn": [
 				"comment-disclosure-preference-change",
 				"github-comment-authorship-change"
 			],
 			"retirementTest": "The plugin owner no longer wants the disclosure or the platform provides an equivalent disclosure automatically.",
-			"lastReviewed": "2026-09-11"
+			"lastReviewed": "2026-12-11"
 		},
 		{
 			"path": "instructions/pull-request-descriptions.instructions.md",
