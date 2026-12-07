@@ -21,11 +21,13 @@ The `rules` entry in `plugin.json` maps plugin instructions to the `instructions
 
 ## Todo canvas
 
-The todo canvas stores completion state and freeform notes per workspace.
+The todo canvas tracks work that still needs attention, not a history of steps
+the agent took. It stores completion state and freeform notes per workspace.
 The agent can read notes with `list_items`, but its canvas actions cannot edit
 notes or move items. You can still edit notes and drag items in the canvas.
-The agent marks finished items complete and only removes items or clears completed
-work when you explicitly ask.
+If the agent adds a todo and finishes it within the same user request, it removes
+just that todo. Items you added or that carried over from earlier requests stay
+visible as completed. Clearing completed work in bulk always requires your request.
 Checking or unchecking a group applies to all its subitems; reopening a subitem
 also reopens its group. **Clear completed** removes completed items and subitems.
 Double-click item text (or press Enter/F2 while focused) to edit; the checkbox

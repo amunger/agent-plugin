@@ -64,7 +64,7 @@
 				},
 				{
 					"name": "remove_item",
-					"description": "Remove an item by ID only when the user explicitly asks for removal. Removing a group removes its subitems. For finished work, use update_item with completed: true instead.",
+					"description": "Remove an item by ID on explicit request, or if the agent added and finished it in the same user request. Removing a group also removes its subitems, so all must qualify for same-request cleanup. Otherwise mark finished work complete with update_item.",
 					"inputSchema": {
 						"type": "object",
 						"additionalProperties": false,

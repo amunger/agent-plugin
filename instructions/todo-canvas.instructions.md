@@ -5,10 +5,15 @@ applyTo: '**'
 
 # Todo Canvas Tracking
 
-When the user asks for multiple items or tasks in a conversation and not all of them are addressed in the current turn, record the remaining items in the `agent-plugin-todo-list` canvas:
+Use the `agent-plugin-todo-list` canvas to remember unfinished work, not to report progress. If a request has several parts and some will need follow-up, record those outstanding items. Don't add steps just to check them off or backfill work already finished.
 
 - Open `agent-plugin-todo-list` (with `instanceId: "todo-list"` and `{}` input to scope to the current workspace) if it is not already open in this session.
 - Check existing items with `list_items` before adding so you do not duplicate items already tracked.
 - Use `add_item` for standalone follow-ups, and use `subitems` (or `parentId`) to group related subitems under a parent task.
-- Mark finished items with `update_item` (`completed: true`) so they remain visible. Mark a group complete only when all of its subitems are finished.
-- Use `remove_item` or `clear_completed` only when the user explicitly asks to remove items or clear completed work.
+
+When finishing tracked work:
+
+- If you added an item and finished it while handling the **same user request**, remove just that item with `remove_item`, using the ID returned by `add_item`. Tool calls within the request do not start a new turn.
+- Removing a group also removes its subitems. Only use this same-turn exception for a group if every remaining subitem also qualifies. Otherwise remove qualifying subitems individually and keep the group.
+- For user-added items and items carried over from an earlier request, mark them complete with `update_item` (`completed: true`) so they remain visible. Mark a group complete only when all its subitems are finished.
+- Any other removal requires an explicit user request. Never use `clear_completed` for same-turn cleanup; use it only when the user explicitly asks to clear completed work.

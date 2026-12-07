@@ -211,13 +211,13 @@
 			"path": "instructions/todo-canvas.instructions.md",
 			"category": "workflow-enhancement",
 			"integrationRole": "standalone",
-			"rationale": "Tracks outstanding work in the shared todo canvas and keeps finished items visible until the user asks to remove them.",
+			"rationale": "Tracks outstanding work in the shared todo canvas without leaving behind items the agent both adds and finishes in one user request.",
 			"reviewOn": [
 				"canvas-platform-change",
 				"todo-workflow-preference-change",
 				"major-model-release"
 			],
-			"retirementTest": "The standard agent workflow tracks multi-item follow-ups in a shared sidebar list, marks finished work complete, and removes it only on explicit request.",
+			"retirementTest": "The standard workflow tracks follow-ups, removes only agent-added items finished in the same request, and retains other completed items unless the user requests removal.",
 			"lastReviewed": "2026-12-07"
 		},
 		{
