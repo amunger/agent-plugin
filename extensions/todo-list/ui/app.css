@@ -1,0 +1,281 @@
+:root {
+	color-scheme: light dark;
+	--bg: #ffffff;
+	--fg: #1f2328;
+	--muted: #656d76;
+	--border: rgba(31, 35, 40, 0.14);
+	--input-bg: #f6f8fa;
+	--hover: rgba(31, 35, 40, 0.06);
+	--accent: #0969da;
+	--danger: #cf222e;
+	--danger-bg: rgba(207, 34, 46, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #1e1e1e;
+		--fg: #cccccc;
+		--muted: #8c8c8c;
+		--border: rgba(255, 255, 255, 0.12);
+		--input-bg: #252526;
+		--hover: rgba(255, 255, 255, 0.07);
+		--accent: #3794ff;
+		--danger: #f48771;
+		--danger-bg: rgba(244, 135, 113, 0.12);
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+	background: var(--bg);
+	color: var(--fg);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-size: 13px;
+	line-height: 1.35;
+}
+
+.sidebar {
+	padding: 6px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.add-form {
+	margin: 0;
+}
+
+.text-input {
+	width: 100%;
+	min-width: 0;
+	padding: 4px 7px;
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	background: var(--input-bg);
+	color: var(--fg);
+	font: inherit;
+	outline: none;
+}
+
+.text-input::placeholder {
+	color: var(--muted);
+}
+
+.text-input:focus-visible {
+	border-color: var(--accent);
+	box-shadow: 0 0 0 1px var(--accent);
+}
+
+.error-banner {
+	margin: 2px 0;
+	padding: 4px 6px;
+	border-radius: 4px;
+	background: var(--danger-bg);
+	color: var(--danger);
+	font-size: 12px;
+	word-break: break-word;
+}
+
+.todo-list,
+.subitem-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.todo-item {
+	margin: 0;
+}
+
+.item-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 4px;
+	padding: 3px 4px;
+	border-radius: 4px;
+	min-width: 0;
+}
+
+.item-row:hover,
+.item-row:focus-within {
+	background: var(--hover);
+}
+
+.item-row--draggable {
+	cursor: grab;
+}
+
+.item-row--dragging {
+	opacity: 0.45;
+}
+
+.item-row--drop-target {
+	background: var(--hover);
+	box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.edit-input {
+	flex: 1 1 auto;
+	padding: 1px 5px;
+	font-size: inherit;
+	line-height: 1.3;
+}
+
+.root-drop-zone {
+	margin: 2px 0;
+	padding: 3px 6px;
+	border: 1px dashed var(--border);
+	border-radius: 4px;
+	color: var(--muted);
+	font-size: 11px;
+	text-align: center;
+}
+
+.root-drop-zone--active {
+	border-color: var(--accent);
+	color: var(--fg);
+	background: var(--hover);
+}
+
+.toggle-btn {
+	flex: 0 0 auto;
+	width: 16px;
+	height: 18px;
+	padding: 0;
+	border: 0;
+	border-radius: 3px;
+	background: transparent;
+	color: var(--muted);
+	font-size: 11px;
+	line-height: 18px;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.toggle-btn:hover {
+	color: var(--fg);
+}
+
+.toggle-btn:focus-visible,
+.icon-btn:focus-visible {
+	outline: 1.5px solid var(--accent);
+	outline-offset: 1px;
+}
+
+.item-bullet {
+	flex: 0 0 auto;
+	width: 16px;
+	height: 18px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--muted);
+	font-size: 10px;
+	user-select: none;
+}
+
+.item-text {
+	flex: 1 1 auto;
+	min-width: 0;
+	word-break: break-word;
+	overflow-wrap: anywhere;
+	border-radius: 2px;
+}
+
+.item-text:focus-visible {
+	outline: 1.5px solid var(--accent);
+	outline-offset: 1px;
+}
+
+.item-text--group {
+	font-weight: 500;
+}
+
+.row-actions {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 1px;
+	opacity: 0;
+	transition: opacity 0.1s ease;
+}
+
+.item-row:hover .row-actions,
+.item-row:focus-within .row-actions {
+	opacity: 1;
+}
+
+@media (hover: none) {
+	.row-actions {
+		opacity: 1;
+	}
+}
+
+.icon-btn {
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	border: 0;
+	border-radius: 3px;
+	background: transparent;
+	color: var(--muted);
+	font-size: 14px;
+	line-height: 1;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.icon-btn:hover {
+	color: var(--fg);
+	background: var(--hover);
+}
+
+.icon-btn--remove:hover {
+	color: var(--danger);
+}
+
+.subitem-list {
+	margin-left: 11px;
+	padding-left: 6px;
+	border-left: 1px solid var(--border);
+}
+
+.subitem-form {
+	margin: 2px 0 3px 18px;
+}
+
+.subitem-input {
+	padding: 2px 6px;
+	font-size: 12px;
+}
+
+.empty-state {
+	margin: 8px 4px;
+	color: var(--muted);
+	font-size: 12px;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}

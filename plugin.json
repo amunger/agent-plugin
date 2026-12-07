@@ -1,10 +1,11 @@
 {
 	"name": "agent-plugin",
 	"description": "Personal agent instructions, commands, and skills.",
-	"version": "0.1.56",
+	"version": "0.1.57",
 	"repository": "https://github.com/amunger/agent-plugin",
 	"commands": "commands/",
 	"skills": "skills/",
 	"rules": "instructions/",
+	"extensions": "extensions/",
 	"mcpServers": ".mcp.json"
 }

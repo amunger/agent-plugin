@@ -9,6 +9,7 @@ Personal agent customizations packaged as a Copilot plugin for use across reposi
 | Instructions | `instructions/` | Language guidance, customization maintenance, long-response summaries, and pull request guidance |
 | Slash commands | `commands/` | `/keep-going` |
 | Skills | `skills/` | Disk cleanup, code reviews, agent Q&A, GitHub notification triage, merge readiness, plugin customization routing, version reporting, telemetry guidance, direct Kusto REST querying, and persistent Agents background updater setup |
+| Canvas extensions | `extensions/` | Compact sidebar todo list (`agent-plugin-todo-list`) |
 | MCP apps | `mcp/` | Disk cleanup review |
 
 The `extensions/agents-build-background` project is installed by the

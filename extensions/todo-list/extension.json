@@ -1,0 +1,131 @@
+{
+	"version": 1,
+	"initialization": "module",
+	"canvases": [
+		{
+			"id": "agent-plugin-todo-list",
+			"displayName": "Todos",
+			"description": "Compact sidebar todo list for tracking tasks and grouped subitems shared between the user and the agent.",
+			"inputSchema": {
+				"type": "object",
+				"additionalProperties": false,
+				"properties": {
+					"workspace": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 1000,
+						"description": "Workspace path or list identifier used to scope the todo list. Defaults to the active working directory."
+					},
+					"title": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 120,
+						"description": "Optional panel title override."
+					}
+				}
+			},
+			"actions": [
+				{
+					"name": "list_items",
+					"description": "List all current todo items and grouped subitems."
+				},
+				{
+					"name": "add_item",
+					"description": "Add a todo item, a grouped task with subitems, or a subitem under an existing top-level item.",
+					"inputSchema": {
+						"type": "object",
+						"additionalProperties": false,
+						"properties": {
+							"text": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 500,
+								"description": "Todo item or group title."
+							},
+							"parentId": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 100,
+								"description": "Optional ID of an existing top-level item to attach this item to as a subitem."
+							},
+							"subitems": {
+								"type": "array",
+								"items": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 500
+								},
+								"maxItems": 50,
+								"description": "Optional list of subitem texts when creating a grouped task."
+							}
+						},
+						"required": ["text"]
+					}
+				},
+				{
+					"name": "remove_item",
+					"description": "Remove a todo item or subitem by ID. Removing a group removes its subitems.",
+					"inputSchema": {
+						"type": "object",
+						"additionalProperties": false,
+						"properties": {
+							"id": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 100,
+								"description": "ID of the item or subitem to remove."
+							}
+						},
+						"required": ["id"]
+					}
+				},
+				{
+					"name": "update_item",
+					"description": "Update the text of an existing todo item, group, or subitem.",
+					"inputSchema": {
+						"type": "object",
+						"additionalProperties": false,
+						"properties": {
+							"id": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 100,
+								"description": "ID of the item or subitem to update."
+							},
+							"text": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 500,
+								"description": "Updated text."
+							}
+						},
+						"required": ["id", "text"]
+					}
+				},
+				{
+					"name": "move_item",
+					"description": "Move a standalone item or subitem into a top-level item as a subitem, or promote a subitem to top-level by passing parentId: null.",
+					"inputSchema": {
+						"type": "object",
+						"additionalProperties": false,
+						"properties": {
+							"id": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 100,
+								"description": "ID of the item or subitem to move."
+							},
+							"parentId": {
+								"type": ["string", "null"],
+								"minLength": 1,
+								"maxLength": 100,
+								"description": "Target top-level item ID, or null to move a subitem to the top level."
+							}
+						},
+						"required": ["id", "parentId"]
+					}
+				}
+			]
+		}
+	]
+}

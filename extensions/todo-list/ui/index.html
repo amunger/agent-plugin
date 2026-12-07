@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Todos</title>
+	<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+	<main class="sidebar">
+		<form id="add-form" class="add-form" autocomplete="off">
+			<label class="sr-only" for="add-input">Add todo item</label>
+			<input
+				id="add-input"
+				class="text-input"
+				type="text"
+				name="text"
+				maxlength="500"
+				placeholder="Add todo…"
+				aria-label="Add todo item"
+			>
+		</form>
+
+		<p id="error-banner" class="error-banner" role="alert" hidden></p>
+
+		<ul id="todo-list" class="todo-list" aria-label="Todo items"></ul>
+		<p id="empty-state" class="empty-state" hidden>No items yet.</p>
+
+		<div id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+	</main>
+	<script type="module" src="/app.js"></script>
+</body>
+</html>
