@@ -85,7 +85,10 @@ function validateLeafItem(item, context) {
 	if (typeof item.text !== 'string' || item.text.trim().length === 0) {
 		throw new StoreError('CORRUPT_DATA', `Missing valid text on ${context} entry.`);
 	}
-	return { id: item.id, text: item.text };
+	if (item.completed !== undefined && typeof item.completed !== 'boolean') {
+		throw new StoreError('CORRUPT_DATA', `Invalid completion state on ${context} entry.`);
+	}
+	return { id: item.id, text: item.text, completed: item.completed ?? false };
 }
 
 function validateStoredDocument(raw, expectedKey) {
@@ -100,6 +103,9 @@ function validateStoredDocument(raw, expectedKey) {
 	}
 	if (!Array.isArray(raw.items)) {
 		throw new StoreError('CORRUPT_DATA', 'Stored todo file is missing an items array.');
+	}
+	if (raw.notes !== undefined && typeof raw.notes !== 'string') {
+		throw new StoreError('CORRUPT_DATA', 'Stored notes must be a string.');
 	}
 
 	const items = raw.items.map((entry) => {
@@ -119,6 +125,7 @@ function validateStoredDocument(raw, expectedKey) {
 		version: STORAGE_VERSION,
 		listKey: typeof raw.listKey === 'string' && raw.listKey.length > 0 ? raw.listKey : expectedKey,
 		items,
+		notes: raw.notes ?? '',
 		updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date(0).toISOString(),
 	};
 }
@@ -168,6 +175,7 @@ export function createTodoStore({ baseDir = defaultStorageDir() } = {}) {
 						version: STORAGE_VERSION,
 						listKey: normalized,
 						items: [],
+						notes: '',
 						updatedAt: new Date().toISOString(),
 					},
 				};
@@ -192,6 +200,7 @@ export function createTodoStore({ baseDir = defaultStorageDir() } = {}) {
 		return {
 			listKey: doc.listKey,
 			items: doc.items,
+			notes: doc.notes,
 			updatedAt: doc.updatedAt,
 		};
 	}
@@ -244,15 +253,16 @@ export function createTodoStore({ baseDir = defaultStorageDir() } = {}) {
 						}
 						throw new StoreError('NOT_FOUND', `Parent item "${parentId}" not found.`);
 					}
-					added = { id: makeId(), text };
+					added = { id: makeId(), text, completed: false };
+					parent.completed = false;
 					if (!Array.isArray(parent.children)) {
 						parent.children = [];
 					}
 					parent.children.push(added);
 				} else {
-					added = { id: makeId(), text };
+					added = { id: makeId(), text, completed: false };
 					if (validatedSubitems && validatedSubitems.length > 0) {
-						added.children = validatedSubitems.map((subText) => ({ id: makeId(), text: subText }));
+						added.children = validatedSubitems.map((subText) => ({ id: makeId(), text: subText, completed: false }));
 					}
 					doc.items.push(added);
 				}
@@ -311,7 +321,13 @@ export function createTodoStore({ baseDir = defaultStorageDir() } = {}) {
 				throw new StoreError('INVALID_INPUT', 'Input must be an object.');
 			}
 			const targetId = id.trim();
-			const text = validateText(input.text, 'text');
+			if (input.text === undefined && input.completed === undefined) {
+				throw new StoreError('INVALID_INPUT', 'Specify text or completed.');
+			}
+			const text = input.text === undefined ? undefined : validateText(input.text, 'text');
+			if (input.completed !== undefined && typeof input.completed !== 'boolean') {
+				throw new StoreError('INVALID_INPUT', 'completed must be a boolean.');
+			}
 			const filePath = storageFilePath(listKey, baseDir);
 
 			return enqueue(filePath, async () => {
@@ -320,14 +336,22 @@ export function createTodoStore({ baseDir = defaultStorageDir() } = {}) {
 
 				for (const item of doc.items) {
 					if (item.id === targetId) {
-						item.text = text;
+						if (text !== undefined) item.text = text;
+						if (input.completed !== undefined) {
+							item.completed = input.completed;
+							for (const child of item.children ?? []) child.completed = input.completed;
+						}
 						updated = item;
 						break;
 					}
 					if (Array.isArray(item.children)) {
 						const child = item.children.find((c) => c.id === targetId);
 						if (child) {
-							child.text = text;
+							if (text !== undefined) child.text = text;
+							if (input.completed !== undefined) {
+								child.completed = input.completed;
+								if (!input.completed) item.completed = false;
+							}
 							updated = child;
 							break;
 						}
@@ -431,12 +455,44 @@ export function createTodoStore({ baseDir = defaultStorageDir() } = {}) {
 					if (!Array.isArray(targetParent.children)) {
 						targetParent.children = [];
 					}
-					targetParent.children.push({ id: movingItem.id, text: movingItem.text });
+					targetParent.children.push(movingItem);
+					if (!movingItem.completed) targetParent.completed = false;
 				}
 
 				doc.updatedAt = new Date().toISOString();
 				await atomicWriteJson(filePath, doc);
-				return { moved: { id: movingItem.id, text: movingItem.text }, state: toPublicState(doc) };
+				return { moved: movingItem, state: toPublicState(doc) };
+			});
+		},
+
+		async clearCompleted(listKey) {
+			const filePath = storageFilePath(listKey, baseDir);
+			return enqueue(filePath, async () => {
+				const { doc } = await readDocument(listKey);
+				doc.items = doc.items.filter((item) => !item.completed);
+				for (const item of doc.items) {
+					if (item.children) {
+						item.children = item.children.filter((child) => !child.completed);
+						if (item.children.length === 0) delete item.children;
+					}
+				}
+				doc.updatedAt = new Date().toISOString();
+				await atomicWriteJson(filePath, doc);
+				return { state: toPublicState(doc) };
+			});
+		},
+
+		async updateNotes(listKey, input) {
+			if (!input || typeof input.notes !== 'string') {
+				throw new StoreError('INVALID_INPUT', 'notes must be a string.');
+			}
+			const filePath = storageFilePath(listKey, baseDir);
+			return enqueue(filePath, async () => {
+				const { doc } = await readDocument(listKey);
+				doc.notes = input.notes;
+				doc.updatedAt = new Date().toISOString();
+				await atomicWriteJson(filePath, doc);
+				return { state: toPublicState(doc) };
 			});
 		},
 	};

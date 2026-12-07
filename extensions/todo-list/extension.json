@@ -27,7 +27,7 @@
 			"actions": [
 				{
 					"name": "list_items",
-					"description": "List all current todo items and grouped subitems."
+					"description": "Read todo items, subitems, their completion states, and the workspace's read-only notes."
 				},
 				{
 					"name": "add_item",
@@ -64,7 +64,7 @@
 				},
 				{
 					"name": "remove_item",
-					"description": "Remove a todo item or subitem by ID. Removing a group removes its subitems.",
+					"description": "Remove an item by ID only when the user explicitly asks for removal. Removing a group removes its subitems. For finished work, use update_item with completed: true instead.",
 					"inputSchema": {
 						"type": "object",
 						"additionalProperties": false,
@@ -81,7 +81,7 @@
 				},
 				{
 					"name": "update_item",
-					"description": "Update the text of an existing todo item, group, or subitem.",
+					"description": "Update text or completion of an item. Completing or reopening a group also updates its subitems.",
 					"inputSchema": {
 						"type": "object",
 						"additionalProperties": false,
@@ -97,33 +97,19 @@
 								"minLength": 1,
 								"maxLength": 500,
 								"description": "Updated text."
+							},
+							"completed": {
+								"type": "boolean",
+								"description": "Completion state. For a group, also applied to all its subitems."
 							}
 						},
-						"required": ["id", "text"]
+						"required": ["id"],
+						"anyOf": [{"required": ["text"]}, {"required": ["completed"]}]
 					}
 				},
 				{
-					"name": "move_item",
-					"description": "Move a standalone item or subitem into a top-level item as a subitem, or promote a subitem to top-level by passing parentId: null.",
-					"inputSchema": {
-						"type": "object",
-						"additionalProperties": false,
-						"properties": {
-							"id": {
-								"type": "string",
-								"minLength": 1,
-								"maxLength": 100,
-								"description": "ID of the item or subitem to move."
-							},
-							"parentId": {
-								"type": ["string", "null"],
-								"minLength": 1,
-								"maxLength": 100,
-								"description": "Target top-level item ID, or null to move a subitem to the top level."
-							}
-						},
-						"required": ["id", "parentId"]
-					}
+					"name": "clear_completed",
+					"description": "Remove all completed items and subitems only when the user explicitly asks to clear them."
 				}
 			]
 		}

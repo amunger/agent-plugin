@@ -4,6 +4,12 @@ const todoList = document.getElementById('todo-list');
 const emptyState = document.getElementById('empty-state');
 const errorBanner = document.getElementById('error-banner');
 const liveStatus = document.getElementById('live-status');
+const clearCompletedButton = document.getElementById('clear-completed');
+const notes = document.getElementById('notes');
+const notesStatus = document.getElementById('notes-status');
+let notesDirty = false;
+let notesSaveTimer;
+let savingNotes = false;
 
 let currentItems = [];
 const collapsedGroups = new Set();
@@ -154,10 +160,38 @@ function createEditInput(item) {
 	return input;
 }
 
+function createCompletionCheckbox(item) {
+	const checkbox = document.createElement('input');
+	checkbox.type = 'checkbox';
+	checkbox.className = 'completion-checkbox';
+	checkbox.checked = item.completed;
+	checkbox.setAttribute('aria-label', `Complete ${item.text}`);
+	checkbox.addEventListener('change', async () => {
+		checkbox.disabled = true;
+		try {
+			const result = await apiRequest(`/api/items/${encodeURIComponent(item.id)}`, {
+				method: 'PATCH',
+				body: JSON.stringify({ completed: checkbox.checked }),
+			});
+			applyState(result.state);
+		} catch (error) {
+			checkbox.checked = item.completed;
+			checkbox.disabled = false;
+			showError(error instanceof Error ? error.message : String(error));
+		}
+	});
+	return checkbox;
+}
+
 function attachDragSource(row, itemId, parentId) {
-	row.draggable = true;
-	row.classList.add('item-row--draggable');
-	row.addEventListener('dragstart', (event) => {
+	const handle = document.createElement('span');
+	handle.className = 'item-bullet item-row--draggable';
+	handle.textContent = ':';
+	handle.title = 'Drag to move';
+	handle.setAttribute('aria-hidden', 'true');
+	handle.draggable = true;
+	row.appendChild(handle);
+	handle.addEventListener('dragstart', (event) => {
 		if (editingItemId) {
 			event.preventDefault();
 			return;
@@ -170,7 +204,7 @@ function attachDragSource(row, itemId, parentId) {
 		}
 		updateRootDropZoneVisibility();
 	});
-	row.addEventListener('dragend', () => {
+	handle.addEventListener('dragend', () => {
 		dragState = null;
 		row.classList.remove('item-row--dragging');
 		clearDropHighlights();
@@ -195,8 +229,9 @@ function clearDropHighlights() {
 	for (const el of todoList.querySelectorAll('.item-row--drop-target')) {
 		el.classList.remove('item-row--drop-target');
 	}
-	const zone = document.getElementById('root-drop-zone');
-	zone?.classList.remove('root-drop-zone--active');
+	for (const element of document.querySelectorAll('.root-drop-target--active')) {
+		element.classList.remove('root-drop-target--active');
+	}
 }
 
 function attachGroupDropTarget(element, targetGroupId, highlightRow) {
@@ -230,6 +265,41 @@ function attachGroupDropTarget(element, targetGroupId, highlightRow) {
 	});
 }
 
+function attachRootDropTarget(element, acceptsEvent = () => true) {
+	function canDrop(event) {
+		return dragState?.parentId && acceptsEvent(event);
+	}
+	element.addEventListener('dragover', (event) => {
+		if (!canDrop(event)) {
+			element.classList.remove('root-drop-target--active');
+			return;
+		}
+		event.preventDefault();
+		if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+		element.classList.add('root-drop-target--active');
+	});
+	element.addEventListener('dragleave', (event) => {
+		if (!element.contains(event.relatedTarget)) {
+			element.classList.remove('root-drop-target--active');
+		}
+	});
+	element.addEventListener('drop', (event) => {
+		if (!canDrop(event)) return;
+		event.preventDefault();
+		event.stopPropagation();
+		const movingId = dragState.id;
+		dragState = null;
+		clearDropHighlights();
+		updateRootDropZoneVisibility();
+		moveItem(movingId, null).catch((error) => {
+			showError(error instanceof Error ? error.message : String(error));
+		});
+	});
+}
+
+attachRootDropTarget(addForm);
+attachRootDropTarget(todoList, (event) => !event.target.closest('.todo-item'));
+
 function ensureRootDropZone() {
 	let zone = document.getElementById('root-drop-zone');
 	if (!zone) {
@@ -238,32 +308,7 @@ function ensureRootDropZone() {
 		zone.className = 'root-drop-zone';
 		zone.textContent = 'Drop here to move to top level';
 		zone.hidden = true;
-		zone.addEventListener('dragover', (event) => {
-			if (!dragState || !dragState.parentId) {
-				return;
-			}
-			event.preventDefault();
-			if (event.dataTransfer) {
-				event.dataTransfer.dropEffect = 'move';
-			}
-			zone.classList.add('root-drop-zone--active');
-		});
-		zone.addEventListener('dragleave', () => {
-			zone.classList.remove('root-drop-zone--active');
-		});
-		zone.addEventListener('drop', (event) => {
-			if (!dragState || !dragState.parentId) {
-				return;
-			}
-			event.preventDefault();
-			const movingId = dragState.id;
-			dragState = null;
-			clearDropHighlights();
-			updateRootDropZoneVisibility();
-			moveItem(movingId, null).catch((error) => {
-				showError(error instanceof Error ? error.message : String(error));
-			});
-		});
+		attachRootDropTarget(zone);
 		todoList.insertAdjacentElement('afterend', zone);
 	}
 	return zone;
@@ -365,6 +410,7 @@ function render() {
 
 		const row = document.createElement('div');
 		row.className = 'item-row';
+		row.classList.toggle('item-row--completed', item.completed);
 
 		if (!hasChildren && !isEditing) {
 			attachDragSource(row, item.id, null);
@@ -387,13 +433,8 @@ function render() {
 				render();
 			});
 			row.appendChild(toggle);
-		} else {
-			const bullet = document.createElement('span');
-			bullet.className = 'item-bullet';
-			bullet.setAttribute('aria-hidden', 'true');
-			bullet.textContent = '•';
-			row.appendChild(bullet);
 		}
+		if (!isEditing) row.appendChild(createCompletionCheckbox(item));
 
 		if (isEditing) {
 			const editInput = createEditInput(item);
@@ -430,7 +471,7 @@ function render() {
 				showError(error instanceof Error ? error.message : String(error));
 			});
 		});
-		actions.appendChild(removeBtn);
+		if (!isEditing) actions.appendChild(removeBtn);
 
 		row.appendChild(actions);
 		li.appendChild(row);
@@ -447,10 +488,12 @@ function render() {
 
 				const subRow = document.createElement('div');
 				subRow.className = 'item-row';
+				subRow.classList.toggle('item-row--completed', child.completed);
 
 				if (!isEditingChild) {
 					attachDragSource(subRow, child.id, item.id);
 				}
+				if (!isEditingChild) subRow.appendChild(createCompletionCheckbox(child));
 
 				if (isEditingChild) {
 					const editInput = createEditInput(child);
@@ -474,7 +517,7 @@ function render() {
 						showError(error instanceof Error ? error.message : String(error));
 					});
 				});
-				subActions.appendChild(subRemoveBtn);
+				if (!isEditingChild) subActions.appendChild(subRemoveBtn);
 				subRow.appendChild(subActions);
 
 				subLi.appendChild(subRow);
@@ -511,8 +554,65 @@ function applyState(state) {
 		return;
 	}
 	currentItems = state.items;
+	clearCompletedButton.disabled = !currentItems.some((item) =>
+		item.completed || item.children?.some((child) => child.completed));
+	if (!notesDirty) notes.value = state.notes ?? '';
+	if (editingItemId && todoList.querySelector('.edit-input') && currentItems.some((item) =>
+		item.id === editingItemId || item.children?.some((child) => child.id === editingItemId))) {
+		return;
+	}
 	render();
 }
+
+clearCompletedButton.addEventListener('click', async () => {
+	clearCompletedButton.disabled = true;
+	try {
+		const result = await apiRequest('/api/clear-completed', { method: 'POST' });
+		applyState(result.state);
+		announce('Cleared completed items');
+	} catch (error) {
+		clearCompletedButton.disabled = false;
+		showError(error instanceof Error ? error.message : String(error));
+	}
+});
+
+async function saveNotes() {
+	if (savingNotes || !notesDirty) return;
+	savingNotes = true;
+	const value = notes.value;
+	try {
+		const result = await apiRequest('/api/notes', {
+			method: 'PUT',
+			body: JSON.stringify({ notes: value }),
+		});
+		notesDirty = notes.value !== value;
+		notesStatus.textContent = notesDirty ? 'Notes unsaved' : 'Notes saved';
+		applyState(result.state);
+	} catch (error) {
+		notesStatus.textContent = 'Notes not saved';
+		showError(error instanceof Error ? error.message : String(error));
+	} finally {
+		savingNotes = false;
+		if (notesDirty && notes.value !== value) {
+			clearTimeout(notesSaveTimer);
+			notesSaveTimer = setTimeout(() => { void saveNotes(); }, 400);
+		}
+	}
+}
+
+notes.addEventListener('input', () => {
+	notesDirty = true;
+	notesStatus.textContent = 'Notes unsaved';
+	clearTimeout(notesSaveTimer);
+	notesSaveTimer = setTimeout(() => { void saveNotes(); }, 400);
+});
+notes.addEventListener('blur', () => {
+	clearTimeout(notesSaveTimer);
+	void saveNotes();
+});
+window.addEventListener('beforeunload', (event) => {
+	if (notesDirty) event.preventDefault();
+});
 
 addForm.addEventListener('submit', async (event) => {
 	event.preventDefault();
@@ -554,6 +654,81 @@ function connectEvents() {
 		}
 	});
 }
+
+const panes = document.getElementById('panes');
+const todoPane = document.getElementById('todo-pane');
+const notesPane = document.getElementById('notes-pane');
+const divider = document.getElementById('pane-divider');
+const toggleTodo = document.getElementById('toggle-todo');
+const toggleNotes = document.getElementById('notes-title');
+const minimumPaneHeight = 64;
+let notesShare = 1 / 3;
+let expandedNotesShare = notesShare;
+let resizePointerId = null;
+
+function setNotesShare(share) {
+	notesShare = Math.max(0, Math.min(1, share));
+	if (notesShare > 0 && notesShare < 1) expandedNotesShare = notesShare;
+	todoPane.hidden = notesShare === 1;
+	notesPane.hidden = notesShare === 0;
+	panes.style.gridTemplateRows = `minmax(0, ${1 - notesShare}fr) 20px minmax(0, ${notesShare}fr)`;
+	divider.setAttribute('aria-valuenow', String(Math.round(notesShare * 100)));
+	divider.setAttribute('aria-valuetext', notesShare === 0 ? 'Todo only'
+		: notesShare === 1 ? 'Notes only' : `Notes ${Math.round(notesShare * 100)} percent`);
+	toggleTodo.setAttribute('aria-expanded', String(!todoPane.hidden));
+	document.getElementById('todo-twistie').textContent = todoPane.hidden ? '▸' : '▾';
+	toggleNotes.setAttribute('aria-expanded', String(!notesPane.hidden));
+}
+
+function resizeNotes(height) {
+	const available = panes.clientHeight - divider.offsetHeight;
+	if (available <= 0) return;
+	setNotesShare(height < minimumPaneHeight ? 0
+		: available - height < minimumPaneHeight ? 1 : height / available);
+}
+
+toggleTodo.addEventListener('click', () => {
+	setNotesShare(todoPane.hidden ? expandedNotesShare : 1);
+});
+toggleNotes.addEventListener('click', () => {
+	setNotesShare(notesPane.hidden ? expandedNotesShare : 0);
+});
+divider.addEventListener('pointerdown', (event) => {
+	if (event.button !== 0 || event.target.closest('button')) return;
+	resizePointerId = event.pointerId;
+	divider.setPointerCapture(event.pointerId);
+	panes.classList.add('panes--resizing');
+	event.preventDefault();
+	divider.focus();
+});
+divider.addEventListener('pointermove', (event) => {
+	if (event.pointerId !== resizePointerId) return;
+	const bottom = panes.getBoundingClientRect().bottom;
+	resizeNotes(bottom - event.clientY - divider.offsetHeight / 2);
+});
+function finishResize(event) {
+	if (event.pointerId !== resizePointerId) return;
+	resizePointerId = null;
+	panes.classList.remove('panes--resizing');
+	if (divider.hasPointerCapture(event.pointerId)) divider.releasePointerCapture(event.pointerId);
+}
+divider.addEventListener('pointerup', finishResize);
+divider.addEventListener('pointercancel', finishResize);
+divider.addEventListener('lostpointercapture', finishResize);
+divider.addEventListener('keydown', (event) => {
+	if (event.target !== divider) return;
+	const height = notesShare * (panes.clientHeight - divider.offsetHeight);
+	switch (event.key) {
+		case 'ArrowUp': resizeNotes(notesShare === 0 ? minimumPaneHeight : height + 24); break;
+		case 'ArrowDown': resizeNotes(notesShare === 1 ? height - minimumPaneHeight : height - 24); break;
+		case 'Home': setNotesShare(1); break;
+		case 'End': setNotesShare(0); break;
+		case 'Enter': setNotesShare(notesPane.hidden ? expandedNotesShare : 0); break;
+		default: return;
+	}
+	event.preventDefault();
+});
+setNotesShare(notesShare);
 
 loadInitial();
 connectEvents();

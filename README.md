@@ -19,6 +19,37 @@ the background settings through the VS Code configuration API.
 
 The `rules` entry in `plugin.json` maps plugin instructions to the `instructions/` directory. Keep the root manifest in the Copilot plugin format unless the component layout is deliberately migrated to another plugin specification.
 
+## Todo canvas
+
+The todo canvas stores completion state and freeform notes per workspace.
+The agent can read notes with `list_items`, but its canvas actions cannot edit
+notes or move items. You can still edit notes and drag items in the canvas.
+The agent marks finished items complete and only removes items or clears completed
+work when you explicitly ask.
+Checking or unchecking a group applies to all its subitems; reopening a subitem
+also reopens its group. **Clear completed** removes completed items and subitems.
+Double-click item text (or press Enter/F2 while focused) to edit; the checkbox
+and Remove button are hidden during editing. Use the drag handle to move items.
+Drop a subitem on the add-input area or the empty space below all items to
+promote it to a top-level item.
+Notes defaults to one-third of the available height. Drag the divider to resize;
+either pane collapses below 64px. Use the Todo twistie beside Clear completed
+or the Notes divider button to collapse or restore the respective pane.
+The Todo twistie remains available when its pane is collapsed.
+The focused divider also supports arrow keys
+to resize, Home/End to maximize Notes/Todo, and Enter to toggle Notes.
+The Notes area has a padded, rounded composer-style border, wraps text,
+scrolls independently, and saves automatically.
+Save failures appear in the error
+banner; unsaved notes trigger a warning before leaving.
+
+Run `node extensions\todo-list\preview.mjs` for a loopback preview of the current
+checkout, scoped to the current working directory. Restart the preview after
+source changes. Run `node --test extensions\todo-list\test\todo-list.test.mjs`
+for store and HTTP tests, and
+`node --test extensions\todo-list\test\browser.test.mjs` for browser tests
+(Microsoft Edge, or `MCP_APP_BROWSER`).
+
 [Long-response guidance](instructions/final-response-summary.instructions.md) requires final responses exceeding roughly 30 rendered screen lines to end with a clearly marked, short TL;DR answering the main query or giving the final conclusion, so the reader can quickly recover the chat's context.
 
 [`/agent-plugin:create-pr`](skills/create-pr/SKILL.md) checks branch names and defaults to latest main plus current-session changes, asking before changing published branches or including inherited related work.

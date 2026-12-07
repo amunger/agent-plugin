@@ -28,8 +28,95 @@ test('extension.json is valid request-driven canvas manifest', async () => {
 	assert.equal(canvas.id, 'agent-plugin-todo-list');
 	assert.deepEqual(
 		canvas.actions.map((a) => a.name),
-		['list_items', 'add_item', 'remove_item', 'update_item', 'move_item'],
+		['list_items', 'add_item', 'remove_item', 'update_item', 'clear_completed'],
 	);
+});
+
+test('completion cascades, survives moves and reloads, and clearing preserves unfinished work', async () => {
+	await withTempDir(async (baseDir) => {
+		const store = createTodoStore({ baseDir });
+		const key = 'completion';
+		const { added: group } = await store.addItem(key, { text: 'Group', subitems: ['A', 'B'] });
+		const { added: other } = await store.addItem(key, { text: 'Other' });
+		await store.updateItem(key, group.id, { completed: true });
+		let state = await createTodoStore({ baseDir }).list(key);
+		assert.ok(state.items[0].completed);
+		assert.ok(state.items[0].children.every((child) => child.completed));
+		await store.updateItem(key, group.children[0].id, { completed: false });
+		state = await store.list(key);
+		assert.equal(state.items[0].completed, false);
+		await store.moveItem(key, group.children[1].id, { parentId: other.id });
+		state = (await store.clearCompleted(key)).state;
+		assert.equal(state.items.length, 2);
+		assert.equal(state.items[0].children.length, 1);
+		assert.equal(state.items[1].children, undefined);
+		await store.updateItem(key, group.id, { completed: true });
+		await store.addItem(key, { text: 'New work', parentId: group.id });
+		assert.equal((await store.list(key)).items[0].completed, false);
+		await assert.rejects(() => store.updateItem(key, group.id, { completed: 'yes' }), { code: 'INVALID_INPUT' });
+		await store.updateItem(key, group.id, { completed: true });
+		state = (await store.clearCompleted(key)).state;
+		assert.deepEqual(state.items.map((item) => item.id), [other.id]);
+	});
+});
+
+test('legacy documents load with incomplete items and empty notes; notes preserve whitespace and workspace isolation', async () => {
+	await withTempDir(async (baseDir) => {
+		const store = createTodoStore({ baseDir });
+		const { added } = await store.addItem('legacy', { text: 'Old task' });
+		const file = store.filePathFor('legacy');
+		const raw = JSON.parse(await fs.readFile(file, 'utf8'));
+		delete raw.items[0].completed;
+		delete raw.notes;
+		await fs.writeFile(file, JSON.stringify(raw));
+		const legacy = await store.list('legacy');
+		assert.equal(legacy.items[0].completed, false);
+		assert.equal(legacy.notes, '');
+		const notes = '  Draft\n\nNext line  ';
+		await Promise.all([
+			store.updateNotes('legacy', { notes }),
+			store.updateItem('legacy', added.id, { text: 'Renamed' }),
+		]);
+		assert.equal((await createTodoStore({ baseDir }).list('legacy')).notes, notes);
+		assert.equal((await store.list('other')).notes, '');
+		await store.updateNotes('legacy', { notes: '' });
+		assert.equal((await store.list('legacy')).notes, '');
+		await assert.rejects(() => store.updateNotes('legacy', { notes: null }), { code: 'INVALID_INPUT' });
+		raw.notes = 1;
+		await fs.writeFile(file, JSON.stringify(raw));
+		await assert.rejects(() => store.list('legacy'), { code: 'CORRUPT_DATA' });
+	});
+});
+
+test('HTTP completion, clear completed and notes endpoints persist changes and reject invalid input', async () => {
+	await withTempDir(async (baseDir) => {
+		const store = createTodoStore({ baseDir });
+		const srv = await startTodoServer({ getListKey: () => 'http-completion', store });
+		try {
+			const { added } = await store.addItem('http-completion', { text: 'Done' });
+			const patch = await fetch(`${srv.url}api/items/${added.id}`, {
+				method: 'PATCH', body: JSON.stringify({ completed: true }),
+			});
+			assert.equal(patch.status, 200);
+			assert.equal((await patch.json()).updated.completed, true);
+			const notes = await fetch(`${srv.url}api/notes`, {
+				method: 'PUT', body: JSON.stringify({ notes: 'A\nB' }),
+			});
+			assert.equal(notes.status, 200);
+			assert.equal((await notes.json()).state.notes, 'A\nB');
+			const invalid = await fetch(`${srv.url}api/notes`, {
+				method: 'PUT', body: JSON.stringify({ notes: 42 }),
+			});
+			assert.equal(invalid.status, 400);
+			const cleared = await fetch(`${srv.url}api/clear-completed`, { method: 'POST' });
+			assert.equal(cleared.status, 200);
+			const state = (await cleared.json()).state;
+			assert.deepEqual(state.items, []);
+			assert.equal(state.notes, 'A\nB');
+		} finally {
+			await srv.close();
+		}
+	});
 });
 
 test('store supports adding items, grouped subitems, promoting an item to a group, and removing items', async () => {

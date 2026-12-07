@@ -140,6 +140,20 @@ export async function startTodoServer({ getListKey, store }) {
 				return;
 			}
 
+			if (method === 'POST' && url.pathname === '/api/clear-completed') {
+				const result = await store.clearCompleted(getListKey());
+				notifyChange(result.state);
+				sendJson(res, 200, result);
+				return;
+			}
+
+			if (method === 'PUT' && url.pathname === '/api/notes') {
+				const result = await store.updateNotes(getListKey(), await readJsonBody(req));
+				notifyChange(result.state);
+				sendJson(res, 200, result);
+				return;
+			}
+
 			if (method === 'PATCH' && url.pathname.startsWith('/api/items/')) {
 				const id = decodeURIComponent(url.pathname.slice('/api/items/'.length));
 				const body = await readJsonBody(req);

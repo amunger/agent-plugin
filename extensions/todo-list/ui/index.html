@@ -8,6 +8,15 @@
 </head>
 <body>
 	<main class="sidebar">
+		<p id="error-banner" class="error-banner" role="alert" hidden></p>
+		<div class="todo-toolbar">
+			<button id="toggle-todo" class="todo-toggle" type="button" aria-controls="todo-pane" aria-expanded="true">
+				<span id="todo-twistie" aria-hidden="true">▾</span> Todo
+			</button>
+			<button id="clear-completed" class="clear-completed" type="button" disabled>Clear completed</button>
+		</div>
+		<div id="panes" class="panes">
+		<section id="todo-pane" class="todo-pane" aria-label="Todo">
 		<form id="add-form" class="add-form" autocomplete="off">
 			<label class="sr-only" for="add-input">Add todo item</label>
 			<input
@@ -21,10 +30,20 @@
 			>
 		</form>
 
-		<p id="error-banner" class="error-banner" role="alert" hidden></p>
-
 		<ul id="todo-list" class="todo-list" aria-label="Todo items"></ul>
 		<p id="empty-state" class="empty-state" hidden>No items yet.</p>
+		</section>
+		<div id="pane-divider" class="pane-divider" role="separator" tabindex="0"
+			aria-label="Resize Todo and Notes" aria-orientation="horizontal"
+			aria-valuemin="0" aria-valuemax="100" aria-valuenow="33"
+			aria-controls="todo-pane notes-pane">
+			<button id="notes-title" type="button" aria-controls="notes-pane" aria-expanded="true">Notes</button>
+		</div>
+		<section id="notes-pane" class="notes-section" aria-labelledby="notes-title">
+			<textarea id="notes" aria-labelledby="notes-title" wrap="soft" spellcheck="true"></textarea>
+			<span id="notes-status" class="sr-only" role="status"></span>
+		</section>
+		</div>
 
 		<div id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 	</main>

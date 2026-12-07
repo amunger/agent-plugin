@@ -35,6 +35,17 @@ function getInstanceOrThrow(instanceId) {
 }
 
 const actionHandlers = {
+	async clear_completed({ instanceId }) {
+		try {
+			const entry = await getInstanceOrThrow(instanceId);
+			const result = await store.clearCompleted(entry.listKey);
+			entry.server.notifyChange(result.state);
+			return result;
+		} catch (error) {
+			throw toCanvasError(error, 'CLEAR_FAILED');
+		}
+	},
+
 	async list_items({ instanceId }) {
 		try {
 			const entry = await getInstanceOrThrow(instanceId);
@@ -77,16 +88,6 @@ const actionHandlers = {
 		}
 	},
 
-	async move_item({ instanceId, input }) {
-		try {
-			const entry = await getInstanceOrThrow(instanceId);
-			const result = await store.moveItem(entry.listKey, input?.id, input);
-			entry.server.notifyChange(result.state);
-			return result;
-		} catch (error) {
-			throw toCanvasError(error, 'MOVE_FAILED');
-		}
-	},
 };
 
 await joinSession({

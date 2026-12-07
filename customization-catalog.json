@@ -211,13 +211,13 @@
 			"path": "instructions/todo-canvas.instructions.md",
 			"category": "workflow-enhancement",
 			"integrationRole": "standalone",
-			"rationale": "Keeps unaddressed items from multi-item user requests tracked in the shared agent-plugin-todo-list sidebar canvas without cluttering the prompt area.",
+			"rationale": "Tracks outstanding work in the shared todo canvas and keeps finished items visible until the user asks to remove them.",
 			"reviewOn": [
 				"canvas-platform-change",
 				"todo-workflow-preference-change",
 				"major-model-release"
 			],
-			"retirementTest": "The standard agent workflow natively tracks unaddressed multi-item follow-ups in a shared sidebar list without this instruction.",
+			"retirementTest": "The standard agent workflow tracks multi-item follow-ups in a shared sidebar list, marks finished work complete, and removes it only on explicit request.",
 			"lastReviewed": "2026-12-07"
 		},
 		{
