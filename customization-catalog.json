@@ -245,18 +245,6 @@
 			"lastReviewed": "2026-09-11"
 		},
 		{
-			"path": "skills/agent-plugin-version/SKILL.md",
-			"category": "plugin-management",
-			"integrationRole": "standalone",
-			"rationale": "Provides a reliable utility for reporting the exact installed plugin version from its source of truth.",
-			"reviewOn": [
-				"plugin-manifest-change",
-				"plugin-installation-change"
-			],
-			"retirementTest": "The host reliably exposes the exact active plugin version without a custom skill.",
-			"lastReviewed": "2026-09-11"
-		},
-		{
 			"path": "skills/agent-qa/SKILL.md",
 			"category": "workflow-enhancement",
 			"integrationRole": "standalone",
