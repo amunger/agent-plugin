@@ -1,20 +1,10 @@
 import { CanvasError, createCanvas, joinSession } from '@github/copilot-sdk/extension';
 import declaration from './extension.json' with { type: 'json' };
 import { startTodoServer } from './server.mjs';
-import { createTodoStore, normalizeListKey, StoreError } from './store.mjs';
+import { createTodoStore, resolveListKey, StoreError } from './store.mjs';
 
 const store = createTodoStore();
 const instances = new Map();
-
-function resolveListKey(input, workingDirectory) {
-	if (input && typeof input.workspace === 'string' && input.workspace.trim().length > 0) {
-		return normalizeListKey(input.workspace);
-	}
-	if (typeof workingDirectory === 'string' && workingDirectory.trim().length > 0) {
-		return normalizeListKey(workingDirectory);
-	}
-	return 'default';
-}
 
 function toCanvasError(error, fallbackCode) {
 	if (error instanceof CanvasError) {
@@ -103,13 +93,13 @@ await joinSession({
 						})),
 					}
 					: {}),
-				async open({ instanceId, input, workingDirectory, session }) {
-					const requestedKey = resolveListKey(input, workingDirectory);
+				async open({ instanceId, input, sessionId, session }) {
 					const title = typeof input?.title === 'string' && input.title.trim().length > 0
 						? input.title.trim()
 						: canvas.displayName;
 
 					try {
+						const requestedKey = resolveListKey({ input, sessionId });
 						// Validate storage readability up front so corrupt data is surfaced clearly.
 						const state = await store.list(requestedKey);
 						const existing = instances.get(instanceId);

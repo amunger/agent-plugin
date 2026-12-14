@@ -22,7 +22,11 @@ The `rules` entry in `plugin.json` maps plugin instructions to the `instructions
 ## Todo canvas
 
 The todo canvas tracks work that still needs attention, not a history of steps
-the agent took. It stores completion state and freeform notes per workspace.
+the agent took. By default, todos and notes belong to the Copilot session: resume
+the session in another directory and the list follows; start another session in
+the same directory and it gets its own list. To share a list across sessions,
+open the canvas with an explicit `workspace` path or list name. Existing
+workspace lists remain available by their original paths; they are not migrated.
 The agent can read notes with `list_items`, but its canvas actions cannot edit
 notes or move items. You can still edit notes and drag items in the canvas.
 If the agent adds a todo and finishes it within the same user request, it removes

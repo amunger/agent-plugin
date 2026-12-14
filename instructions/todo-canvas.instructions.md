@@ -7,7 +7,7 @@ applyTo: '**'
 
 Use the `agent-plugin-todo-list` canvas to remember unfinished work, not to report progress. If a request has several parts and some will need follow-up, record those outstanding items. Don't add steps just to check them off or backfill work already finished.
 
-- Open `agent-plugin-todo-list` (with `instanceId: "todo-list"` and `{}` input to scope to the current workspace) if it is not already open in this session.
+- Open `agent-plugin-todo-list` with `instanceId: "todo-list"` and `{}` input for this session, regardless of its working directory. Supply `workspace` only when the user wants a shared list or asks to reopen an old workspace list.
 - Check existing items with `list_items` before adding so you do not duplicate items already tracked.
 - Use `add_item` for standalone follow-ups, and use `subitems` (or `parentId`) to group related subitems under a parent task.
 

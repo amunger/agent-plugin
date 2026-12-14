@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { startTodoServer } from '../server.mjs';
-import { createTodoStore, STORAGE_FORMAT, STORAGE_VERSION, StoreError } from '../store.mjs';
+import { createTodoStore, resolveListKey, STORAGE_FORMAT, STORAGE_VERSION, StoreError } from '../store.mjs';
 
 const EXT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -30,6 +30,36 @@ test('extension.json is valid request-driven canvas manifest', async () => {
 		canvas.actions.map((a) => a.name),
 		['list_items', 'add_item', 'remove_item', 'update_item', 'clear_completed'],
 	);
+});
+
+test('default lists follow a resumed session, not the worktree; legacy lists remain opt-in', async () => {
+	await withTempDir(async (baseDir) => {
+		const store = createTodoStore({ baseDir });
+		const worktree = path.join(baseDir, 'worktree');
+		const open = { input: {}, sessionId: 'session-A', workingDirectory: worktree };
+		await store.addItem(worktree, { text: 'Legacy shared task' });
+		const key = resolveListKey(open);
+		assert.deepEqual((await store.list(key)).items, []);
+		await store.addItem(key, { text: 'Private task' });
+		await store.updateNotes(key, { notes: 'Session notes' });
+
+		const reopened = createTodoStore({ baseDir });
+		const resumed = await reopened.list(resolveListKey({ ...open, workingDirectory: baseDir }));
+		assert.deepEqual(resumed.items.map(item => item.text), ['Private task']);
+		assert.equal(resumed.notes, 'Session notes');
+		const separate = await reopened.list(resolveListKey({ ...open, sessionId: 'session-B' }));
+		assert.deepEqual(separate.items, []);
+		assert.equal(separate.notes, '');
+		for (const sessionId of ['session-A', 'session-B']) {
+			const shared = await reopened.list(resolveListKey({ input: { workspace: worktree }, sessionId }));
+			assert.deepEqual(shared.items.map(item => item.text), ['Legacy shared task']);
+		}
+	});
+});
+
+test('an absent session ID cannot silently select a shared list', () => {
+	assert.throws(() => resolveListKey({ workingDirectory: '/repo' }), { code: 'MISSING_SESSION_ID' });
+	assert.equal(resolveListKey({ input: { workspace: 'release' } }), 'release');
 });
 
 test('completion cascades, survives moves and reloads, and clearing preserves unfinished work', async () => {

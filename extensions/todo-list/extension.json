@@ -14,7 +14,7 @@
 						"type": "string",
 						"minLength": 1,
 						"maxLength": 1000,
-						"description": "Workspace path or list identifier used to scope the todo list. Defaults to the active working directory."
+						"description": "Optional workspace path or list name for an explicitly shared list. Omit to use this session's todos and notes."
 					},
 					"title": {
 						"type": "string",
@@ -27,7 +27,7 @@
 			"actions": [
 				{
 					"name": "list_items",
-					"description": "Read todo items, subitems, their completion states, and the workspace's read-only notes."
+					"description": "Read todo items, subitems, their completion states, and the list's read-only notes."
 				},
 				{
 					"name": "add_item",

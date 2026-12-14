@@ -45,6 +45,19 @@ export function normalizeListKey(rawKey) {
 	return trimmed;
 }
 
+export function resolveListKey({ input, sessionId }) {
+	if (input?.workspace !== undefined) {
+		if (typeof input.workspace !== 'string' || !input.workspace.trim()) {
+			throw new StoreError('INVALID_INPUT', 'workspace must be a non-empty path or list name.');
+		}
+		return normalizeListKey(input.workspace);
+	}
+	if (typeof sessionId !== 'string' || !sessionId.trim()) {
+		throw new StoreError('MISSING_SESSION_ID', 'Cannot open session todos without a session ID. Supply workspace to open a shared list.');
+	}
+	return `session:${sessionId}`;
+}
+
 export function storageFilePath(listKey, baseDir = defaultStorageDir()) {
 	const normalized = normalizeListKey(listKey);
 	const hash = crypto.createHash('sha256').update(normalized).digest('hex').slice(0, 16);

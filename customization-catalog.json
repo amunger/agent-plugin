@@ -211,14 +211,14 @@
 			"path": "instructions/todo-canvas.instructions.md",
 			"category": "workflow-enhancement",
 			"integrationRole": "standalone",
-			"rationale": "Tracks outstanding work in the shared todo canvas without leaving behind items the agent both adds and finishes in one user request.",
+			"rationale": "Keeps outstanding work with its originating session across workspace changes; a workspace list is shared only on request.",
 			"reviewOn": [
 				"canvas-platform-change",
 				"todo-workflow-preference-change",
 				"major-model-release"
 			],
-			"retirementTest": "The standard workflow tracks follow-ups, removes only agent-added items finished in the same request, and retains other completed items unless the user requests removal.",
-			"lastReviewed": "2026-12-07"
+			"retirementTest": "The standard workflow isolates follow-ups by session across workspace changes, removes only agent-added items finished in the same request, and retains other completed items unless the user requests removal.",
+			"lastReviewed": "2026-12-14"
 		},
 		{
 			"path": "instructions/typescript.instructions.md",
