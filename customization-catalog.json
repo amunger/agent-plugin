@@ -111,6 +111,18 @@
 			"lastReviewed": "2026-11-11"
 		},
 		{
+			"path": "skills/code-review-delta/SKILL.md",
+			"category": "workflow-enhancement",
+			"integrationRole": "standalone",
+			"rationale": "Provides a quick, read-only check for scope drift and suspicious changes to execution, access, data destinations, or safeguards without re-auditing routine vetted package bumps.",
+			"reviewOn": [
+				"major-model-release",
+				"vanilla-code-review-change"
+			],
+			"retirementTest": "The standard review offers an equally lightweight intent and trust-boundary check without unrelated findings or silent gaps in diff coverage.",
+			"lastReviewed": "2026-12-15"
+		},
+		{
 			"path": "skills/codereview-pocock/SKILL.md",
 			"category": "workflow-enhancement",
 			"integrationRole": "standalone",
