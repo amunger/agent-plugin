@@ -160,7 +160,7 @@ Runtime dependency licenses are collected in
 
 ## Maintenance classification
 
-`customization-catalog.json` classifies every command, instruction, and skill by the primary reason it is retained. It separately records whether each customization is standalone, orchestrates other customizations, or primarily serves as a component of another workflow. The catalog also records what should trigger reevaluation and the condition under which a customization can be retired.
+Use `customization-catalog.json` to find guidance that may no longer be needed. For example, after a model upgrade, review workarounds for limitations the model may have overcome. Each command, instruction, and skill has a category explaining why it is retained, a `reviewOn` list of triggers, and a `retirementTest` describing when to remove it. Its integration role and dependencies identify other workflows that removal could affect.
 
 | Category | Purpose |
 | --- | --- |

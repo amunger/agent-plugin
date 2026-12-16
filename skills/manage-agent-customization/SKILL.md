@@ -23,35 +23,13 @@ Keep skill content minimal and focused on tasks and outcomes. Clarification is f
 
 ## Maintenance classification
 
-When the source repository contains `customization-catalog.json`, keep it synchronized with the customization files. The catalog is the classification source of truth; do not add maintenance-only metadata to runtime frontmatter or prompt bodies.
+The catalog helps maintainers retire guidance that gets in the agent's way once the model or built-in workflow improves. Categories distinguish what would make a customization unnecessary. A better model can eliminate a workaround, but it doesn't change a team policy or a personal preference.
 
-Classify each customization by the primary reason it should be retained:
+When the source repository contains `customization-catalog.json`, use its category and integration role definitions. Keep maintenance metadata there, not in runtime frontmatter or prompt bodies.
 
-- `personal-preference`: matches how the plugin owner prefers to interact or work.
-- `team-workflow`: satisfies an organizational policy, convention, or operating constraint.
-- `model-workaround`: compensates for a demonstrated model limitation.
-- `workflow-enhancement`: adds useful rigor, capability, or automation missing from the vanilla workflow.
-- `plugin-management`: supports plugin and customization authoring, diagnostics, versioning, publishing, or source maintenance.
-- `reference-utility`: provides domain knowledge or an operational utility without primarily expressing behavioral policy.
+Choose one category based on why the customization is still needed. If it only compensates for a demonstrated model limitation, use `model-workaround`. If even an ideal model would need a capability missing from the built-in workflow, use `workflow-enhancement`.
 
-Use this decision order when categories appear to overlap:
-
-1. If it would be unnecessary when the model reliably behaves correctly, use `model-workaround`.
-2. If an external team or organizational requirement mandates it, use `team-workflow`.
-3. If it primarily supports plugin or customization authoring, diagnostics, versioning, publishing, or source maintenance, use `plugin-management`.
-4. If an ideal model would still need the added process or capability, use `workflow-enhancement`.
-5. If it primarily reflects how the owner wants to interact with the agent, use `personal-preference`.
-6. Otherwise, when it mainly supplies knowledge or an operational capability, use `reference-utility`.
-
-Assign one primary category based on why the customization exists, not what its implementation does. If one file contains independently maintainable policies with materially different rationales and review lifecycles, consider splitting it instead of assigning several categories.
-
-Classify integration separately from purpose:
-
-- `standalone`: operates independently and does not primarily exist as part of another customization.
-- `orchestrator`: coordinates named component customizations into a larger workflow.
-- `component`: exists primarily to be invoked by an orchestrator, even when it is also directly invocable.
-
-An integration role does not replace the primary category. For example, a specialist reviewer can be both a `workflow-enhancement` and a `component`. Record orchestrator dependencies in `uses` and component parents in `usedBy`, using repository-relative catalog paths in both directions.
+Record integration separately so maintainers can see which workflows would be affected by removal. Use repository-relative paths in `uses` for dependencies and `usedBy` for their callers.
 
 For every source customization file under `commands/`, `instructions/`, or `skills/`, maintain one catalog entry containing:
 
@@ -78,12 +56,6 @@ Before finishing:
 
 ## Publishing
 
-- Use judgment to either publish completed changes or leave them ready locally.
-- Before pushing, compare the plugin manifest version with the latest remote `main`. Bump it when it still matches `main` or repository conventions otherwise require a new version. Do not bump again when the current work already contains an appropriate unreleased bump.
-- Verify the resulting state, then end the completion summary with one of these, or an alternate summary as appropriate:
-  - `Changes have been pushed on a new version.` when the change and bumped version are on remote `main`.
-  - `Changes are local and ready to be pushed.` when they remain local.
+Keep changes local by default and let the user know when they're ready to be pushed.
 
-When changes are local and ready to be pushed, retain the explicit text status
-so the user can ask to publish normally. Do not claim that publishing started
-until the user requests it and the operation actually begins.
+Any request to send changes to the remote or publish them means the user expects to get those changes by running **Update Plugins** on another machine. That requires the changes and a newer plugin manifest version on remote `main`. A feature branch or open PR alone isn't enough.

@@ -261,14 +261,14 @@
 			"path": "skills/manage-agent-customization/SKILL.md",
 			"category": "plugin-management",
 			"integrationRole": "standalone",
-			"rationale": "Adds reliable source routing and maintenance for public, experimental, and private customizations, with minimal authoring that reuses existing workflows and requires a demonstrated reason for unsolicited guidance or guardrails.",
+			"rationale": "Routes customizations to the right source, keeps guidance minimal, and distinguishes local work from a published version available to plugin users.",
 			"reviewOn": [
 				"customization-platform-change",
 				"plugin-repository-layout-change",
 				"plugin-publishing-workflow-change"
 			],
-			"retirementTest": "Standard customization tooling reliably selects the correct source repository, maintains equivalent classification metadata, and keeps skill content minimal without unjustified additions.",
-			"lastReviewed": "2026-11-12"
+			"retirementTest": "Standard tooling selects the correct source, maintains equivalent classification metadata, keeps guidance minimal, and verifies requested publication on remote main.",
+			"lastReviewed": "2026-12-16"
 		},
 		{
 			"path": "skills/kusto-rest-query/SKILL.md",
