@@ -1,6 +1,6 @@
 ---
 name: code-review-delta
-description: Give a PR a quick sanity pass for unrelated changes and suspicious behavior. Use when the user asks for code-review-delta or a lightweight PR integrity check.
+description: Give PRs a quick sanity pass for unrelated changes and suspicious behavior. Use when asked to run Delta, code-review-delta or a lightweight PR integrity check, including on a team review queue.
 user-invocable: true
 ---
 
@@ -22,7 +22,7 @@ A sensitive file is not itself a finding: moving a token from job scope to one s
 
 A documented operational handoff isn't a finding just because the replacement's rollout isn't visible in the diff. For example, retiring a milestone-labeling workflow in favor of an app is a rollout question; retiring a required approval check without equivalent enforcement weakens a protection. Flag the handoff only if it weakens a protection or falls outside the PR's purpose.
 
-Keep the result local and brief. State the intended change and give one verdict:
+Return a brief local verdict per reviewed revision. The review itself is read-only; the calling workflow can submit an explicitly requested approval afterward. State the intended change and give one verdict:
 
 - **No obvious red flags**: the visible changes fit; this is not a security sign-off.
 - **Needs a closer look**: cite the file/hunk, the unexplained change or concrete effect, and the smallest question a maintainer needs to resolve. Don't speculate about the author.
