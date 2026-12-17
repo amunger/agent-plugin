@@ -5,7 +5,7 @@ applyTo: '**'
 
 # GitHub Comments
 
-Agent-authored comments can create unnecessary noise, especially when addressing external users. Require explicit intent to post. Suggestions to communicate with someone are not necessarily instructions to do so immediately. When intent or timing is unclear, draft the comment in chat first and ask for approval before posting.
+Agent-authored comments can create unnecessary noise, especially when addressing external users. Require explicit intent to post, except when participating in a primarily agent-managed issue or responding directly to another agent. In those cases, use your judgment. Suggestions to communicate with someone are not necessarily instructions to do so immediately. When unsure whether the exception applies or whether the user intends you to post now, draft the comment in chat first and ask for approval.
 
 ## Authorship Disclosure
 

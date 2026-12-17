@@ -194,7 +194,7 @@
 			"path": "instructions/github-comment-disclosure.instructions.md",
 			"category": "personal-preference",
 			"integrationRole": "standalone",
-			"rationale": "Requires explicit intent to post GitHub comments, asks for approval of a draft when intent or timing is unclear, and applies the owner's authorship disclosure preferences.",
+			"rationale": "Requires explicit intent to post GitHub comments except on primarily agent-managed issues or in direct replies to agents. Calls for draft approval when the exception or timing is unclear and preserves the owner's authorship disclosure preferences.",
 			"reviewOn": [
 				"comment-approval-preference-change",
 				"comment-disclosure-preference-change",
