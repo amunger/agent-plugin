@@ -1,9 +1,13 @@
 ---
-description: 'Required disclosure for agent-authored GitHub posts'
+description: 'When to post GitHub comments and how to disclose agent authorship'
 applyTo: '**'
 ---
 
-# GitHub Comment Disclosure
+# GitHub Comments
+
+Agent-authored comments can create unnecessary noise, especially when addressing external users. Require explicit intent to post. Suggestions to communicate with someone are not necessarily instructions to do so immediately. When intent or timing is unclear, draft the comment in chat first and ask for approval before posting.
+
+## Authorship Disclosure
 
 Whenever posting to GitHub (such as issue comments, pull request comments, or review threads), append the following disclosure as the final paragraph:
 

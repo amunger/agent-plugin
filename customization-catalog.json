@@ -194,13 +194,14 @@
 			"path": "instructions/github-comment-disclosure.instructions.md",
 			"category": "personal-preference",
 			"integrationRole": "standalone",
-			"rationale": "Applies the plugin owner's preferred authorship disclosure to agent-authored GitHub posts, excluding top-level issue creation and user-provided comment content (including agent edits approved by the user).",
+			"rationale": "Requires explicit intent to post GitHub comments, asks for approval of a draft when intent or timing is unclear, and applies the owner's authorship disclosure preferences.",
 			"reviewOn": [
+				"comment-approval-preference-change",
 				"comment-disclosure-preference-change",
 				"github-comment-authorship-change"
 			],
-			"retirementTest": "The plugin owner no longer wants the disclosure or the platform provides an equivalent disclosure automatically.",
-			"lastReviewed": "2026-12-11"
+			"retirementTest": "The standard workflow respects the owner's comment approval and disclosure preferences without custom guidance.",
+			"lastReviewed": "2026-12-17"
 		},
 		{
 			"path": "instructions/pull-request-descriptions.instructions.md",
