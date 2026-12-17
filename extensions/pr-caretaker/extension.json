@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "canvases": [{
+    "id": "github-pr-caretaker",
+    "displayName": "PR Caretaker",
+    "description": "Monitor a GitHub PR's checks, review threads and activity without enabling automation.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "url": { "type": "string", "description": "Full https://github.com/owner/repo/pull/number URL. Use a separate panel per PR." }
+      },
+      "required": ["url"],
+      "additionalProperties": false
+    },
+    "actions": [
+      { "name": "get_state", "description": "Read the last GitHub snapshot, outstanding items and last reported automation settings." },
+      { "name": "refresh", "description": "Fetch the latest checks, merge status, review threads and activity from GitHub." },
+      {
+        "name": "record_automation",
+        "description": "Display the current settings from get_artifact_status for this PR. Does not enable or change any automation.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": { "type": "string" },
+            "addressReviews": { "type": "boolean" },
+            "fixCI": { "type": "boolean" },
+            "resolveConflicts": { "type": "boolean" },
+            "markReady": { "type": "boolean" },
+            "merge": { "type": "string", "enum": ["never", "ifUnchanged", "always"] }
+          },
+          "required": ["url", "addressReviews", "fixCI", "resolveConflicts", "markReady", "merge"],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }]
+}

@@ -9,7 +9,7 @@ Personal agent customizations packaged as a Copilot plugin for use across reposi
 | Instructions | `instructions/` | Language guidance, customization maintenance, long-response summaries, and pull request guidance |
 | Slash commands | `commands/` | `/keep-going` |
 | Skills | `skills/` | Disk cleanup, code reviews, agent Q&A, GitHub notification triage, merge readiness, plugin customization routing, telemetry guidance, direct Kusto REST querying, and persistent Agents background updater setup |
-| Canvas extensions | `extensions/` | Compact sidebar todo list (`agent-plugin-todo-list`) |
+| Canvas extensions | `extensions/` | Compact sidebar todo list (`agent-plugin-todo-list`) and PR Caretaker (`github-pr-caretaker`) |
 | MCP apps | `mcp/` | Disk cleanup review |
 
 The `extensions/agents-build-background` project is installed by the
@@ -18,6 +18,26 @@ VS Code Insiders starts whenever the active build metadata changes, and updates
 the background settings through the VS Code configuration API.
 
 The `rules` entry in `plugin.json` maps plugin instructions to the `instructions/` directory. Keep the root manifest in the Copilot plugin format unless the component layout is deliberately migrated to another plugin specification.
+
+## PR Caretaker
+
+Ask **Open PR Caretaker for https://github.com/owner/repo/pull/123**. The
+canvas starts on demand and uses the agent host's authenticated GitHub CLI
+(`gh`) to read checks, review threads, merge status and recent activity.
+It refreshes open PRs every 90 seconds while visible. Use a separate panel
+for each PR. No checkout of the PR repository is required.
+
+The canvas is read-only. **Maintain**, **Merge if unchanged**, **Get it merged**,
+**Sync status** and **Take over** copy requests to paste into a chat that supports
+Agent Merge. The unchanged request includes the displayed commit SHA. Agent
+Merge settings are a chat-provided snapshot, not live GitHub data. Pausing or
+closing the panel does not disable automation.
+
+The canvas takes `{ "url": "https://github.com/owner/repo/pull/123" }`.
+`get_state` reads the panel snapshot, `refresh` fetches GitHub again, and
+`record_automation` displays the settings from `get_artifact_status`. Panel
+data stays in memory. Run `node --test extensions/pr-caretaker/test/pr-caretaker.test.mjs`
+for offline checks.
 
 ## Todo canvas
 

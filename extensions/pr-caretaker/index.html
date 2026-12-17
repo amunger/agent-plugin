@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PR Caretaker</title>
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<main>
+    <header>
+        <strong><span class="mark" aria-hidden="true">⑂</span> PR Caretaker</strong>
+        <div class="controls">
+            <button id="pause" title="Pause dashboard refresh only">Pause</button>
+            <button id="refresh" class="primary">Check now</button>
+        </div>
+    </header>
+    <p id="clock" role="status">Reading GitHub…</p>
+    <p id="error" role="alert" hidden></p>
+    <div id="dashboard" hidden>
+        <section aria-labelledby="title">
+            <div class="line"><a id="pr" target="_blank" rel="noopener noreferrer"></a><span id="phase" class="badge"></span></div>
+            <h1 id="title"></h1>
+            <p id="branch"></p>
+            <div id="verdict" role="status"></div>
+            <div id="totals"></div>
+            <div id="gates"></div>
+            <details id="checkList">
+                <summary id="checkSummary"></summary>
+                <div class="line">
+                    <div class="filters" id="filters" role="group" aria-label="Filter checks"></div>
+                    <a id="checksLink" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                </div>
+                <div id="checks" class="scroll"></div>
+            </details>
+            <div id="threads"></div>
+            <details id="resolved"><summary id="resolvedCount"></summary><div id="past"></div></details>
+            <div class="line" id="automation">
+                <h2>Agent Merge <span id="mode"></span></h2>
+                <span id="snapshot"></span>
+            </div>
+            <div id="settings"></div>
+            <div id="actions" role="group" aria-label="Copy prompt for parent chat">
+                <span>Copy prompt:</span>
+                <button id="maintain" title="Copy a request to address reviews, fix CI and update the branch without merging">Maintain</button>
+                <button id="unchanged" title="Copy a request to maintain the PR but merge only the revision shown">Merge if unchanged</button>
+                <button id="merge" title="Copy a request to maintain the PR, mark it ready and merge when eligible, including after updates">Get it merged</button>
+                <button id="sync" title="Copy a request to sync settings without changing them">Sync status</button>
+                <button id="disable" title="Copy a request to disable all Agent Merge automation">Take over</button>
+            </div>
+            <p id="copied" role="status"></p>
+            <textarea id="manual" aria-label="Copy prompt manually" readonly hidden></textarea>
+        </section>
+        <section>
+            <h2>Recent activity</h2>
+            <div id="activity"></div>
+        </section>
+    </div>
+    <footer>Read-only dashboard · Pausing refresh does not stop Agent Merge.</footer>
+</main>
+</body>
+</html>
